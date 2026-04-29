@@ -5,59 +5,65 @@ import java.awt.*;
 
 public class MainFrame extends JFrame {
 
-    CardLayout cardLayout;
     JPanel contentPanel;
+    CardLayout cardLayout;
+
+    // 🔥 CURRENT ROLE TRACKING
+    public String currentRole;
 
     public MainFrame() {
 
         setTitle("SERAS Dashboard");
-        setSize(900, 600);
+        setSize(950, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(null);
+        setLayout(new BorderLayout());
 
-        // 🔥 SIDEBAR
+        // 🔥 SIDEBAR (FIX WIDTH ISSUE)
         JPanel sidebar = new JPanel();
-        sidebar.setBounds(0, 0, 200, 600);
-        sidebar.setBackground(new Color(18, 24, 38)); // deep navy
+        sidebar.setPreferredSize(new Dimension(200, 600)); // ✅ IMPORTANT FIX
+        sidebar.setBackground(new Color(18, 24, 38));
         sidebar.setLayout(null);
-        add(sidebar);
+        add(sidebar, BorderLayout.WEST);
 
-        // 🔥 LOGO / TITLE
+        // 🔥 LOGO
         JLabel logo = new JLabel("SERAS");
         logo.setForeground(Color.WHITE);
         logo.setFont(new Font("Segoe UI", Font.BOLD, 20));
         logo.setBounds(50, 20, 100, 30);
         sidebar.add(logo);
 
-        // 🔥 CONTENT PANEL (RIGHT SIDE)
+        // 🔥 MAIN CONTENT PANEL
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
-        contentPanel.setBounds(200, 0, 700, 600);
-        add(contentPanel);
+        add(contentPanel, BorderLayout.CENTER);
 
-        // 🔥 ADD PANELS
+        // 🔥 INITIAL PANEL
         contentPanel.add(new LoginPanel(this), "login");
-        contentPanel.add(new AdminPanel(this), "admin");
-        contentPanel.add(new EventPanel(this), "event");
-        contentPanel.add(new EventListPanel(this), "eventList");
 
         // 🔥 SIDEBAR BUTTONS
         JButton dashboardBtn = createSidebarButton("Dashboard", 80);
         JButton resourceBtn = createSidebarButton("Resources", 130);
         JButton eventBtn = createSidebarButton("Events", 180);
         JButton eventListBtn = createSidebarButton("View Events", 230);
+        JButton requestBtn = createSidebarButton("Requests", 280);
+        JButton notifBtn = createSidebarButton("Notifications", 330);
         JButton logoutBtn = createSidebarButton("Logout", 500);
 
         sidebar.add(dashboardBtn);
         sidebar.add(resourceBtn);
         sidebar.add(eventBtn);
         sidebar.add(eventListBtn);
+        sidebar.add(requestBtn);
+        sidebar.add(notifBtn);
         sidebar.add(logoutBtn);
-        
+
+        // 🔥 HOVER EFFECT
         addHoverEffect(dashboardBtn);
         addHoverEffect(resourceBtn);
         addHoverEffect(eventBtn);
         addHoverEffect(eventListBtn);
+        addHoverEffect(requestBtn);
+        addHoverEffect(notifBtn); // ✅ FIXED (was missing)
         addHoverEffect(logoutBtn);
 
         // 🔥 BUTTON ACTIONS
@@ -65,27 +71,65 @@ public class MainFrame extends JFrame {
         resourceBtn.addActionListener(e -> showPanel("admin"));
         eventBtn.addActionListener(e -> showPanel("event"));
         eventListBtn.addActionListener(e -> showPanel("eventList"));
+        requestBtn.addActionListener(e -> showPanel("requests"));
+        notifBtn.addActionListener(e -> showPanel("notifications")); // ✅ WORKING NOW
         logoutBtn.addActionListener(e -> showPanel("login"));
 
-        // START
+        // 🔥 START PANEL
         cardLayout.show(contentPanel, "login");
 
         setVisible(true);
     }
-    
-    private void addHoverEffect(JButton btn) {
 
-        btn.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btn.setBackground(new Color(40, 60, 90));
-            }
-
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btn.setBackground(new Color(18, 24, 38));
-            }
-        });
+    // 🔥 SET ROLE FROM LOGIN
+    public void setRole(String role) {
+        this.currentRole = role;
     }
-    
+
+    // 🔥 PANEL SWITCH METHOD (FIXED)
+    public void showPanel(String name) {
+
+        contentPanel.removeAll();
+
+        switch (name) {
+
+            case "admin":
+                contentPanel.add(new AdminPanel(this), "admin");
+                break;
+
+            case "organizer":
+                contentPanel.add(new OrganizerDashboard(), "organizer");
+                break;
+
+            case "event":
+                contentPanel.add(new EventPanel(this, currentRole), "event");
+                break;
+
+            case "eventList":
+                contentPanel.add(new EventListPanel(this), "eventList");
+                break;
+
+            case "requests":
+                contentPanel.add(new RequestPanel(this), "requests");
+                break;
+
+            case "notifications": // ✅ THIS WAS MISSING → CAUSED BLANK SCREEN
+                contentPanel.add(new NotificationPanel(this), "notifications");
+                break;
+
+            case "login":
+            default:
+                contentPanel.add(new LoginPanel(this), "login");
+                break;
+        }
+
+        cardLayout.show(contentPanel, name);
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    // 🔥 BUTTON STYLE
     private JButton createSidebarButton(String text, int y) {
 
         JButton btn = new JButton(text);
@@ -100,8 +144,18 @@ public class MainFrame extends JFrame {
 
         return btn;
     }
-    
-    public void showPanel(String name) {
-        cardLayout.show(contentPanel, name);
+
+    // 🔥 HOVER EFFECT
+    private void addHoverEffect(JButton btn) {
+
+        btn.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                btn.setBackground(new Color(40, 60, 90));
+            }
+
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                btn.setBackground(new Color(18, 24, 38));
+            }
+        });
     }
 }

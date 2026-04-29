@@ -2,9 +2,6 @@ package com.seras.ui;
 
 import javax.swing.*;
 
-import com.seras.dao.UserDAO;
-import com.seras.model.User;
-
 public class LoginPanel extends JPanel {
 
     MainFrame frame;
@@ -30,8 +27,17 @@ public class LoginPanel extends JPanel {
         passField.setBounds(300, 150, 150, 30);
         add(passField);
 
+        JLabel roleLabel = new JLabel("Login As:");
+        roleLabel.setBounds(200, 190, 100, 30);
+        add(roleLabel);
+
+        String[] roles = {"ADMIN", "USER"};
+        JComboBox<String> roleBox = new JComboBox<>(roles);
+        roleBox.setBounds(300, 190, 150, 30);
+        add(roleBox);
+
         JButton loginBtn = new JButton("Login");
-        loginBtn.setBounds(260, 220, 120, 30);
+        loginBtn.setBounds(260, 240, 120, 30);
         add(loginBtn);
 
         // 🔥 LOGIN ACTION
@@ -39,21 +45,38 @@ public class LoginPanel extends JPanel {
 
             String username = userField.getText();
             String password = new String(passField.getPassword());
+            String selectedRole = (String) roleBox.getSelectedItem();
 
-            User user = new UserDAO().login(username, password);
+            // 🔥 HARDCODED CREDENTIALS
+            String adminUser = "admin";
+            String adminPass = "123";
 
-            if (user != null) {
+            String normalUser = "user";
+            String normalPass = "123";
 
-                JOptionPane.showMessageDialog(null, "Login Successful: " + user.getRole());
+            if (selectedRole.equalsIgnoreCase("ADMIN")) {
 
-                if (user.getRole().equalsIgnoreCase("ADMIN")) {
-                    frame.showPanel("admin"); // 🔥 SWITCH PANEL
+                if (username.equals(adminUser) && password.equals(adminPass)) {
+
+                    frame.setRole("ADMIN"); // ✅ IMPORTANT
+                    JOptionPane.showMessageDialog(this, "Admin Login Successful");
+                    frame.showPanel("admin");
+
                 } else {
-                    JOptionPane.showMessageDialog(null, "Organizer panel coming next");
+                    JOptionPane.showMessageDialog(this, "Invalid Admin Credentials");
                 }
 
-            } else {
-                JOptionPane.showMessageDialog(null, "Invalid Credentials");
+            } else if (selectedRole.equalsIgnoreCase("USER")) {
+
+                if (username.equals(normalUser) && password.equals(normalPass)) {
+
+                    frame.setRole("USER"); // ✅ IMPORTANT
+                    JOptionPane.showMessageDialog(this, "User Login Successful");
+                    frame.showPanel("organizer");
+
+                } else {
+                    JOptionPane.showMessageDialog(this, "Invalid User Credentials");
+                }
             }
         });
     }

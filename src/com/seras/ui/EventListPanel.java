@@ -2,6 +2,7 @@ package com.seras.ui;
 
 import javax.swing.*;
 import javax.swing.border.LineBorder;
+import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 
 import com.seras.dao.EventDAO;
@@ -25,6 +26,27 @@ public class EventListPanel extends JPanel {
         title.setBounds(30, 20, 200, 30);
         add(title);
 
+        JButton usageBtn = new JButton("Resource Usage");
+        usageBtn.setBounds(200, 20, 140, 30);
+        add(usageBtn);
+
+        JButton filterBtn = new JButton("Filter by Resource");
+        filterBtn.setBounds(350, 20, 160, 30);
+        add(filterBtn);
+
+        JButton resetBtn = new JButton("Show All");
+        resetBtn.setBounds(520, 20, 120, 30);
+        add(resetBtn);
+
+        JButton deleteBtn = new JButton("Delete Event");
+        deleteBtn.setBounds(650, 20, 140, 30);
+        add(deleteBtn);
+
+        JButton backBtn = new JButton("Back");
+        backBtn.setBounds(800, 20, 100, 30);
+        add(backBtn);
+
+        // 🔥 CARDS
         EventDAO dao = new EventDAO();
 
         JPanel totalCard = createCard("Total Events", String.valueOf(dao.getTotalEvents()));
@@ -35,30 +57,102 @@ public class EventListPanel extends JPanel {
         todayCard.setBounds(250, 70, 200, 80);
         add(todayCard);
 
-        JPanel topCard = createCard("Top Resource", dao.getMostUsedResource());
+        JPanel topCard = createCard("Top Resource", "N/A");
         topCard.setBounds(470, 70, 200, 80);
         add(topCard);
 
         // 🔥 TABLE
         table = new JTable();
-
         styleTable();
 
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBounds(30, 170, 620, 300);
         add(scroll);
 
-        // 🔥 BACK BUTTON
-        JButton backBtn = new JButton("Back");
-        backBtn.setBounds(550, 20, 100, 30);
-        add(backBtn);
+        // 🔥 ACTIONS
 
+        // FILTER
+        filterBtn.addActionListener(e -> {
+
+            String input = JOptionPane.showInputDialog("Enter Resource ID:");
+            if (input == null || input.isEmpty()) return;
+
+            int id = Integer.parseInt(input);
+
+            ArrayList<String[]> list = new EventDAO().getEventsByResource(id);
+            setTableData(list);
+        });
+
+        // RESET
+        resetBtn.addActionListener(e -> loadTable());
+
+        // USAGE
+        usageBtn.addActionListener(e -> {
+
+            ArrayList<String[]> list = new EventDAO().getResourceUsage();
+
+            String[][] data = new String[list.size()][2];
+
+            for (int i = 0; i < list.size(); i++) {
+                data[i] = list.get(i);
+            }
+
+            String[] cols = {"Resource ID", "Usage Count"};
+
+            table.setModel(new DefaultTableModel(data, cols) {
+                public boolean isCellEditable(int r, int c) { return false; }
+            });
+        });
+
+        // DELETE
+        deleteBtn.addActionListener(e -> {
+
+            String input = JOptionPane.showInputDialog("Enter Event ID to delete:");
+            if (input == null || input.isEmpty()) return;
+
+            int id = Integer.parseInt(input);
+
+            int confirm = JOptionPane.showConfirmDialog(
+                    null, "Delete this event?", "Confirm", JOptionPane.YES_NO_OPTION
+            );
+
+            if (confirm == JOptionPane.YES_OPTION) {
+
+                new EventDAO().deleteEvent(id);
+                JOptionPane.showMessageDialog(null, "Event Deleted!");
+                loadTable();
+            }
+        });
+
+        // BACK
         backBtn.addActionListener(e -> frame.showPanel("admin"));
 
         loadTable();
     }
 
-    // 🔥 CARD METHOD
+    // 🔥 SET TABLE DATA (REUSABLE)
+    private void setTableData(ArrayList<String[]> list) {
+
+        String[][] data = new String[list.size()][5];
+
+        for (int i = 0; i < list.size(); i++) {
+            data[i] = list.get(i);
+        }
+
+        String[] cols = {"ID", "Event", "Resource", "Date", "Time"};
+
+        table.setModel(new DefaultTableModel(data, cols) {
+            public boolean isCellEditable(int r, int c) { return false; }
+        });
+    }
+
+    // 🔥 LOAD APPROVED EVENTS ONLY
+    private void loadTable() {
+        ArrayList<String[]> list = new EventDAO().getApprovedEvents();
+        setTableData(list);
+    }
+
+    // 🔥 CARD UI
     private JPanel createCard(String title, String value) {
 
         JPanel panel = new JPanel();
@@ -95,7 +189,8 @@ public class EventListPanel extends JPanel {
             public Component getTableCellRendererComponent(JTable table, Object value,
                     boolean isSelected, boolean hasFocus, int row, int column) {
 
-                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                Component c = super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
 
                 if (!isSelected) {
                     c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(245, 247, 250));
@@ -105,20 +200,5 @@ public class EventListPanel extends JPanel {
             }
         });
     }
-
-    // 🔥 LOAD DATA
-    private void loadTable() {
-
-        ArrayList<String[]> list = new EventDAO().getAllEvents(); // we'll create this
-
-        String[][] data = new String[list.size()][5];
-
-        for (int i = 0; i < list.size(); i++) {
-            data[i] = list.get(i);
-        }
-
-        String[] cols = {"ID", "Event", "Resource", "Date", "Time"};
-
-        table.setModel(new javax.swing.table.DefaultTableModel(data, cols));
-    }
+    
 }
