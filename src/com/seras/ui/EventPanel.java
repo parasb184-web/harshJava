@@ -2,178 +2,161 @@ package com.seras.ui;
 
 import javax.swing.*;
 import javax.swing.border.LineBorder;
-
 import com.seras.dao.EventDAO;
 import com.seras.dao.ResourceDAO;
 import com.seras.model.Resource;
-import com.toedter.calendar.JDateChooser; // 🔥 DATE PICKER
-
+import com.toedter.calendar.JDateChooser;
 import java.awt.*;
 import java.util.ArrayList;
 import java.text.SimpleDateFormat;
 
 public class EventPanel extends JPanel {
-
-    MainFrame frame;
-    String role;
+    MainFrame mFrame;
+    String rle;
 
     public EventPanel(MainFrame frame, String role) {
-
-        this.frame = frame;
-        this.role = role;
-
+        this.mFrame = frame;
+        this.rle = role;
         setLayout(null);
         setBackground(new Color(245, 247, 250));
 
-        JLabel title = new JLabel("Schedule Event");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 20));
-        title.setBounds(30, 20, 200, 30);
-        add(title);
+        JLabel tl = new JLabel("Schedule Event");
+        tl.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        tl.setBounds(30, 20, 200, 30);
+        add(tl);
 
-        JPanel card = new JPanel();
-        card.setLayout(null);
-        card.setBackground(Color.WHITE);
-        card.setBorder(new LineBorder(Color.LIGHT_GRAY, 1, true));
-        card.setBounds(100, 80, 450, 420);
-        add(card);
+        JPanel c = new JPanel();
+        c.setLayout(null);
+        c.setBackground(Color.WHITE);
+        c.setBorder(new LineBorder(Color.LIGHT_GRAY, 1, true));
+        c.setBounds(100, 80, 450, 420);
+        add(c);
 
-        JLabel nameLabel = new JLabel("Event Name");
-        nameLabel.setBounds(30, 20, 200, 20);
-        card.add(nameLabel);
+        JLabel nL = new JLabel("Event Name");
+        nL.setBounds(30, 20, 200, 20);
+        c.add(nL);
 
-        JTextField nameField = new JTextField();
-        nameField.setBounds(30, 40, 350, 30);
-        card.add(nameField);
+        JTextField nF = new JTextField();
+        nF.setBounds(30, 40, 350, 30);
+        c.add(nF);
 
-        JLabel resLabel = new JLabel("Resource");
-        resLabel.setBounds(30, 80, 200, 20);
-        card.add(resLabel);
+        JLabel resL = new JLabel("Resource");
+        resL.setBounds(30, 80, 200, 20);
+        c.add(resL);
 
-        JComboBox<String> resourceBox = new JComboBox<>();
-        resourceBox.setBounds(30, 100, 350, 30);
-        card.add(resourceBox);
+        JComboBox<String> rBox = new JComboBox<>();
+        rBox.setBounds(30, 100, 350, 30);
+        c.add(rBox);
 
-        // 🔥 DATE PICKER
-        JLabel dateLabel = new JLabel("Select Date");
-        dateLabel.setBounds(30, 140, 200, 20);
-        card.add(dateLabel);
+        JLabel dL = new JLabel("Select Date");
+        dL.setBounds(30, 140, 200, 20);
+        c.add(dL);
 
-        JDateChooser dateChooser = new JDateChooser();
-        dateChooser.setBounds(30, 160, 350, 30);
-        card.add(dateChooser);
+        JDateChooser dc = new JDateChooser();
+        dc.setBounds(30, 160, 350, 30);
+        c.add(dc);
 
-        // 🔥 TIME PICKER
-        JLabel timeLabel = new JLabel("Time");
-        timeLabel.setBounds(30, 200, 200, 20);
-        card.add(timeLabel);
+        JLabel timeL = new JLabel("Time");
+        timeL.setBounds(30, 200, 200, 20);
+        c.add(timeL);
 
-        SpinnerDateModel startModel = new SpinnerDateModel();
-        JSpinner startSpinner = new JSpinner(startModel);
-        startSpinner.setBounds(30, 220, 160, 30);
-        JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "HH:mm");
-        startSpinner.setEditor(startEditor);
-        card.add(startSpinner);
+        SpinnerDateModel sMod = new SpinnerDateModel();
+        JSpinner sSpin = new JSpinner(sMod);
+        sSpin.setBounds(30, 220, 160, 30);
+        JSpinner.DateEditor sEd = new JSpinner.DateEditor(sSpin, "HH:mm");
+        sSpin.setEditor(sEd);
+        c.add(sSpin);
 
-        SpinnerDateModel endModel = new SpinnerDateModel();
-        JSpinner endSpinner = new JSpinner(endModel);
-        endSpinner.setBounds(220, 220, 160, 30);
-        JSpinner.DateEditor endEditor = new JSpinner.DateEditor(endSpinner, "HH:mm");
-        endSpinner.setEditor(endEditor);
-        card.add(endSpinner);
+        SpinnerDateModel eMod = new SpinnerDateModel();
+        JSpinner eSpin = new JSpinner(eMod);
+        eSpin.setBounds(220, 220, 160, 30);
+        JSpinner.DateEditor eEd = new JSpinner.DateEditor(eSpin, "HH:mm");
+        eSpin.setEditor(eEd);
+        c.add(eSpin);
 
-        // 🔥 PRIORITY
-        JLabel priorityLabel = new JLabel("Priority");
-        priorityLabel.setBounds(30, 260, 200, 20);
-        card.add(priorityLabel);
+        JLabel pLbl = new JLabel("Priority");
+        pLbl.setBounds(30, 260, 200, 20);
+        c.add(pLbl);
 
-        String[] priorities = {"HIGH", "MEDIUM", "LOW"};
-        JComboBox<String> priorityBox = new JComboBox<>(priorities);
-        priorityBox.setBounds(30, 280, 200, 30);
-        card.add(priorityBox);
+        String[] pts = {"HIGH", "MEDIUM", "LOW"};
+        JComboBox<String> pBox = new JComboBox<>(pts);
+        pBox.setBounds(30, 280, 200, 30);
+        c.add(pBox);
 
-        if (role.equalsIgnoreCase("USER")) {
-            priorityBox.setSelectedItem("LOW");
-            priorityBox.setEnabled(false);
+        if (rle.equalsIgnoreCase("USER")) {
+            pBox.setSelectedItem("LOW");
+            pBox.setEnabled(false);
         }
 
-        JButton createBtn = new JButton("Create Event");
-        createBtn.setBounds(30, 330, 150, 35);
-        createBtn.setBackground(new Color(33, 115, 255));
-        createBtn.setForeground(Color.WHITE);
-        card.add(createBtn);
+        JButton crBtn = new JButton("Create Event");
+        crBtn.setBounds(30, 330, 150, 35);
+        crBtn.setBackground(new Color(33, 115, 255));
+        crBtn.setForeground(Color.WHITE);
+        c.add(crBtn);
 
-        JButton backBtn = new JButton("Back");
-        backBtn.setBounds(200, 330, 100, 35);
-        card.add(backBtn);
+        JButton bkBtn = new JButton("Back");
+        bkBtn.setBounds(200, 330, 100, 35);
+        c.add(bkBtn);
 
-        loadResources(resourceBox);
+        loadRes(rBox);
 
-        // 🔥 ACTION
-        createBtn.addActionListener(e -> {
+        crBtn.addActionListener(e -> {
+            String nm = nF.getText();
+            String rText = (String) rBox.getSelectedItem();
 
-            String name = nameField.getText();
-            String resourceText = (String) resourceBox.getSelectedItem();
-
-            if (dateChooser.getDate() == null) {
+            if (dc.getDate() == null) {
                 JOptionPane.showMessageDialog(null, "Select a date!");
                 return;
             }
 
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-            String date = dateFormat.format(dateChooser.getDate());
+            SimpleDateFormat dFmt = new SimpleDateFormat("yyyy-MM-dd");
+            String dt = dFmt.format(dc.getDate());
 
-            SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm");
-            String start = timeFormat.format(startSpinner.getValue());
-            String end = timeFormat.format(endSpinner.getValue());
+            SimpleDateFormat tFmt = new SimpleDateFormat("HH:mm");
+            String st = tFmt.format(sSpin.getValue());
+            String en = tFmt.format(eSpin.getValue());
 
-            String priority = priorityBox.getSelectedItem().toString();
+            String prio = pBox.getSelectedItem().toString();
 
-            if (name.isEmpty() || resourceText == null) {
+            if (nm.isEmpty() || rText == null) {
                 JOptionPane.showMessageDialog(null, "Fill all fields!");
                 return;
             }
 
-            int resourceId = Integer.parseInt(resourceText.split(" - ")[0]);
-
+            int rId = Integer.parseInt(rText.split(" - ")[0]);
             EventDAO dao = new EventDAO();
 
             try {
-                String status = role.equalsIgnoreCase("USER") ? "PENDING" : "APPROVED";
+                String stts = rle.equalsIgnoreCase("USER") ? "PENDING" : "APPROVED";
+                dao.addEvent(nm, rId, dt, st, en, prio, stts);
 
-                dao.addEvent(name, resourceId, date, start, end, priority, status);
-
-                if (role.equalsIgnoreCase("USER")) {
+                if (rle.equalsIgnoreCase("USER")) {
                     JOptionPane.showMessageDialog(null, "Request Sent to Admin!");
                 } else {
                     JOptionPane.showMessageDialog(null, "Event Created!");
                 }
 
-                // reset
-                nameField.setText("");
-                dateChooser.setDate(null);
-
+                nF.setText("");
+                dc.setDate(null);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(null, ex.getMessage());
             }
         });
 
-        backBtn.addActionListener(e -> {
-            if (role.equalsIgnoreCase("ADMIN")) {
-                frame.showPanel("admin");
+        bkBtn.addActionListener(e -> {
+            if (rle.equalsIgnoreCase("ADMIN")) {
+                mFrame.showPanel("admin");
             } else {
-                frame.showPanel("organizer");
+                mFrame.showPanel("organizer");
             }
         });
     }
 
-    private void loadResources(JComboBox<String> box) {
-
-        box.removeAllItems();
-
-        ArrayList<Resource> list = new ResourceDAO().getAllResources();
-
-        for (Resource r : list) {
-            box.addItem(r.getId() + " - " + r.getName());
+    private void loadRes(JComboBox<String> bx) {
+        bx.removeAllItems();
+        ArrayList<Resource> ls = new ResourceDAO().getAllResources();
+        for (Resource rs : ls) {
+            bx.addItem(rs.getId() + " - " + rs.getName());
         }
     }
 }

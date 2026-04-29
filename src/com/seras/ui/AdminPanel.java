@@ -3,216 +3,169 @@ package com.seras.ui;
 import javax.swing.*;
 import javax.swing.border.LineBorder;
 import javax.swing.table.JTableHeader;
-
 import com.seras.dao.ResourceDAO;
-import com.seras.dao.EventDAO; // ✅ IMPORTANT
+import com.seras.dao.EventDAO;
 import com.seras.model.Resource;
-
 import java.awt.*;
 import java.util.ArrayList;
 
 public class AdminPanel extends JPanel {
-
-    JTable table;
-    MainFrame frame;
+    JTable dataTab;
+    MainFrame mainF;
 
     public AdminPanel(MainFrame frame) {
-
-        this.frame = frame;
+        this.mainF = frame;
         setLayout(null);
         setBackground(new Color(245, 247, 250));
 
-        // 🔥 TITLE
-        JLabel title = new JLabel("Dashboard");
-        title.setFont(new Font("Arial", Font.BOLD, 22));
-        title.setBounds(30, 20, 200, 30);
-        add(title);
+        JLabel tLbl = new JLabel("Dashboard");
+        tLbl.setFont(new Font("Arial", Font.BOLD, 22));
+        tLbl.setBounds(30, 20, 200, 30);
+        add(tLbl);
 
-        // 🔥 DAO
-        ResourceDAO rdao = new ResourceDAO();
-        EventDAO edao = new EventDAO();
+        ResourceDAO rd = new ResourceDAO();
+        EventDAO ed = new EventDAO();
 
-        // 🔥 CARDS
-        JPanel card1 = createCard("Total Resources", String.valueOf(rdao.getTotalResources()));
-        card1.setBounds(30, 70, 180, 80);
-        add(card1);
+        JPanel c1 = mkCard("Total Resources", String.valueOf(rd.getTotalResources()));
+        c1.setBounds(30, 70, 180, 80);
+        add(c1);
 
-        JPanel card2 = createCard("Events", String.valueOf(edao.getTotalEvents()));
-        card2.setBounds(230, 70, 180, 80);
-        add(card2);
+        JPanel c2 = mkCard("Events", String.valueOf(ed.getTotalEvents()));
+        c2.setBounds(230, 70, 180, 80);
+        add(c2);
 
-        JPanel card3 = createCard("Conflicts", String.valueOf(edao.getConflictCount()));
-        card3.setBounds(430, 70, 180, 80);
-        add(card3);
+        JPanel c3 = mkCard("Conflicts", String.valueOf(ed.getConflictCount()));
+        c3.setBounds(430, 70, 180, 80);
+        add(c3);
 
-        // 🔥 BUTTONS
-        JButton addBtn = new JButton("Add Resource");
-        addBtn.setBounds(30, 170, 150, 30);
-        add(addBtn);
+        JButton aBtn = new JButton("Add Resource");
+        aBtn.setBounds(30, 170, 150, 30);
+        add(aBtn);
 
-        JButton eventBtn = new JButton("Create Event");
-        eventBtn.setBounds(200, 170, 150, 30);
-        add(eventBtn);
+        JButton eBtn = new JButton("Create Event");
+        eBtn.setBounds(200, 170, 150, 30);
+        add(eBtn);
 
-        JButton deleteBtn = new JButton("Delete Resource"); // ✅ added
-        deleteBtn.setBounds(370, 170, 150, 30);
-        add(deleteBtn);
+        JButton dBtn = new JButton("Delete Resource");
+        dBtn.setBounds(370, 170, 150, 30);
+        add(dBtn);
 
-        // 🔥 TABLE
-        table = new JTable();
+        dataTab = new JTable();
+        dataTab.setRowHeight(28);
+        dataTab.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        dataTab.setShowGrid(false);
+        dataTab.setIntercellSpacing(new Dimension(0, 0));
 
-        table.setRowHeight(28);
-        table.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        table.setShowGrid(false);
-        table.setIntercellSpacing(new Dimension(0, 0));
+        JTableHeader th = dataTab.getTableHeader();
+        th.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        th.setBackground(new Color(240, 240, 240));
 
-        JTableHeader header = table.getTableHeader();
-        header.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        header.setBackground(new Color(240, 240, 240));
+        setupTab();
 
-        styleTable();
+        JScrollPane sp = new JScrollPane(dataTab);
+        sp.setBounds(30, 220, 600, 250);
+        add(sp);
 
-        JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setBounds(30, 220, 600, 250);
-        add(scrollPane);
-
-        // 🔥 ADD ACTION
-        addBtn.addActionListener(e -> {
-
-            String name = JOptionPane.showInputDialog("Enter Resource Name:");
-            if (name == null || name.isEmpty()) return;
-
-            String type = JOptionPane.showInputDialog("Enter Type (Hall/Lab/Equipment)");
-
-            new ResourceDAO().addResource(name, type);
-
+        aBtn.addActionListener(e -> {
+            String n = JOptionPane.showInputDialog("Enter Resource Name:");
+            if (n == null || n.isEmpty()) return;
+            String ty = JOptionPane.showInputDialog("Enter Type (Hall/Lab/Equipment)");
+            new ResourceDAO().addResource(n, ty);
             JOptionPane.showMessageDialog(null, "Added!");
-
-            frame.showPanel("admin"); // ✅ reload everything clean
+            mainF.showPanel("admin");
         });
 
-        // 🔥 DELETE ACTION
-        deleteBtn.addActionListener(e -> {
-
-            int row = table.getSelectedRow();
-
-            if (row == -1) {
+        dBtn.addActionListener(e -> {
+            int r = dataTab.getSelectedRow();
+            if (r == -1) {
                 JOptionPane.showMessageDialog(null, "Select a row first!");
                 return;
             }
-
-            int id = Integer.parseInt(table.getValueAt(row, 0).toString());
-
-            int confirm = JOptionPane.showConfirmDialog(null, "Delete this resource?");
-            if (confirm == JOptionPane.YES_OPTION) {
-
+            int id = Integer.parseInt(dataTab.getValueAt(r, 0).toString());
+            int c = JOptionPane.showConfirmDialog(null, "Delete this resource?");
+            if (c == JOptionPane.YES_OPTION) {
                 new ResourceDAO().deleteResource(id);
-
                 JOptionPane.showMessageDialog(null, "Deleted!");
-                
-                frame.showPanel("admin"); // ✅ reload everything
+                mainF.showPanel("admin");
             }
         });
 
-        // 🔥 NAVIGATION
-        eventBtn.addActionListener(e -> frame.showPanel("event"));
+        eBtn.addActionListener(e -> mainF.showPanel("event"));
 
-        loadTable();
+        fillTab();
     }
 
-    // 🔥 CARD UI
-    private JPanel createCard(String title, String value) {
+    private JPanel mkCard(String t, String v) {
+        JPanel p = new JPanel();
+        p.setLayout(null);
+        p.setBackground(Color.WHITE);
+        p.setBorder(new LineBorder(Color.LIGHT_GRAY, 1, true));
 
-        JPanel panel = new JPanel();
-        panel.setLayout(null);
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(new LineBorder(Color.LIGHT_GRAY, 1, true));
+        JLabel tl = new JLabel(t);
+        tl.setBounds(10, 10, 150, 20);
 
-        JLabel t = new JLabel(title);
-        t.setBounds(10, 10, 150, 20);
+        JLabel vl = new JLabel(v);
+        vl.setBounds(10, 35, 150, 30);
+        vl.setFont(new Font("Arial", Font.BOLD, 18));
 
-        JLabel v = new JLabel(value);
-        v.setBounds(10, 35, 150, 30);
-        v.setFont(new Font("Arial", Font.BOLD, 18));
-
-        panel.add(t);
-        panel.add(v);
-
-        return panel;
+        p.add(tl);
+        p.add(vl);
+        return p;
     }
 
-    // 🔥 TABLE STYLE
-    private void styleTable() {
-
-        table.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
-            public Component getTableCellRendererComponent(JTable table, Object value,
-                    boolean isSelected, boolean hasFocus, int row, int column) {
-
-                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-
-                if (!isSelected) {
-                    c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(245, 247, 250));
-                }
-
-                return c;
+    private void setupTab() {
+        dataTab.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
+            public Component getTableCellRendererComponent(JTable t, Object val, boolean sel, boolean foc, int r, int c) {
+                Component comp = super.getTableCellRendererComponent(t, val, sel, foc, r, c);
+                if (!sel) comp.setBackground(r % 2 == 0 ? Color.WHITE : new Color(245, 247, 250));
+                return comp;
             }
         });
     }
 
-    // 🔥 REFRESH DASHBOARD
     public void refreshDashboard() {
-
-        // Just update values, DO NOT recreate panel
         removeAll();
-
         setLayout(null);
 
-        // 🔥 TITLE
-        JLabel title = new JLabel("Dashboard");
-        title.setFont(new Font("Arial", Font.BOLD, 22));
-        title.setBounds(30, 20, 200, 30);
-        add(title);
+        JLabel tLbl = new JLabel("Dashboard");
+        tLbl.setFont(new Font("Arial", Font.BOLD, 22));
+        tLbl.setBounds(30, 20, 200, 30);
+        add(tLbl);
 
-        ResourceDAO rdao = new ResourceDAO();
-        EventDAO edao = new EventDAO();
+        ResourceDAO rd = new ResourceDAO();
+        EventDAO ed = new EventDAO();
 
-        JPanel card1 = createCard("Total Resources", String.valueOf(rdao.getTotalResources()));
-        card1.setBounds(30, 70, 180, 80);
-        add(card1);
+        JPanel c1 = mkCard("Total Resources", String.valueOf(rd.getTotalResources()));
+        c1.setBounds(30, 70, 180, 80);
+        add(c1);
 
-        JPanel card2 = createCard("Events", String.valueOf(edao.getTotalEvents()));
-        card2.setBounds(230, 70, 180, 80);
-        add(card2);
+        JPanel c2 = mkCard("Events", String.valueOf(ed.getTotalEvents()));
+        c2.setBounds(230, 70, 180, 80);
+        add(c2);
 
-        JPanel card3 = createCard("Conflicts", String.valueOf(edao.getConflictCount()));
-        card3.setBounds(430, 70, 180, 80);
-        add(card3);
+        JPanel c3 = mkCard("Conflicts", String.valueOf(ed.getConflictCount()));
+        c3.setBounds(430, 70, 180, 80);
+        add(c3);
 
-        // 🔥 reload table
-        JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setBounds(30, 220, 600, 250);
-        add(scrollPane);
+        JScrollPane sp = new JScrollPane(dataTab);
+        sp.setBounds(30, 220, 600, 250);
+        add(sp);
 
-        loadTable();
+        fillTab();
 
         revalidate();
         repaint();
     }
 
-    // 🔥 LOAD TABLE
-    private void loadTable() {
-
-        ArrayList<Resource> list = new ResourceDAO().getAllResources();
-
-        String[][] data = new String[list.size()][3];
-
-        for (int i = 0; i < list.size(); i++) {
-            data[i][0] = String.valueOf(list.get(i).getId());
-            data[i][1] = list.get(i).getName();
-            data[i][2] = list.get(i).getType();
+    private void fillTab() {
+        ArrayList<Resource> ls = new ResourceDAO().getAllResources();
+        String[][] d = new String[ls.size()][3];
+        for (int i = 0; i < ls.size(); i++) {
+            d[i][0] = String.valueOf(ls.get(i).getId());
+            d[i][1] = ls.get(i).getName();
+            d[i][2] = ls.get(i).getType();
         }
-
-        String[] columns = {"ID", "Name", "Type"};
-        table.setModel(new javax.swing.table.DefaultTableModel(data, columns));
+        String[] cols = {"ID", "Name", "Type"};
+        dataTab.setModel(new javax.swing.table.DefaultTableModel(d, cols));
     }
 }

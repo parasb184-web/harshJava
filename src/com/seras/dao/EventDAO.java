@@ -9,7 +9,6 @@ import com.seras.util.DBConnection;
 
 public class EventDAO {
 
-    // 🔥 ADD EVENT WITH CONFLICT CHECK
     public void addEvent(String name, int resourceId, String date, String start, String end, String priority, String status)
             throws com.seras.exception.ScheduleConflictException {
 
@@ -62,7 +61,6 @@ public class EventDAO {
         }
     }
 
-    // 🔥 TOTAL EVENTS
     public int getTotalEvents() {
         int count = 0;
         try {
@@ -77,7 +75,6 @@ public class EventDAO {
         return count;
     }
 
-    // 🔥 CONFLICT COUNT
     public int getConflictCount() {
         int count = 0;
         try {
@@ -98,7 +95,6 @@ public class EventDAO {
         return count;
     }
 
-    // 🔥 GET ALL EVENTS
     public ArrayList<String[]> getAllEvents() {
 
         ArrayList<String[]> list = new ArrayList<>();
@@ -131,7 +127,6 @@ public class EventDAO {
         return list;
     }
 
-    // 🔥 ONLY APPROVED EVENTS
     public ArrayList<String[]> getApprovedEvents() {
 
         ArrayList<String[]> list = new ArrayList<>();
@@ -164,7 +159,6 @@ public class EventDAO {
         return list;
     }
 
-    // 🔥 TODAY EVENTS
     public int getTodayEvents() {
 
         int count = 0;
@@ -184,7 +178,6 @@ public class EventDAO {
         return count;
     }
 
-    // 🔥 RESOURCE AVAILABILITY
     public boolean isResourceAvailable(int resourceId, String date, String start, String end) {
 
         boolean available = true;
@@ -217,7 +210,6 @@ public class EventDAO {
         return available;
     }
 
-    // 🔥 DELETE EVENT
     public void deleteEvent(int id) {
 
         try {
@@ -232,7 +224,6 @@ public class EventDAO {
         }
     }
 
-    // 🔥 FIXED: NON APPROVED EVENTS (REQUEST TAB)
     public ArrayList<String[]> getPendingEvents() {
 
         ArrayList<String[]> list = new ArrayList<>();
@@ -265,7 +256,6 @@ public class EventDAO {
         return list;
     }
 
-    // 🔥 UPDATE STATUS
     public void updateStatus(int id, String status) {
 
         try {
@@ -283,7 +273,6 @@ public class EventDAO {
         }
     }
 
-    // 🔥 CREATE NOTIFICATION
     public void createNotification(int eventId, String message, String start, String end) {
 
         try {
@@ -292,7 +281,7 @@ public class EventDAO {
             String query = "INSERT INTO notifications (event_id, message, suggested_start, suggested_end, status) VALUES (?, ?, ?, ?, 'PENDING')";
             PreparedStatement ps = conn.prepareStatement(query);
 
-            ps.setInt(1, eventId); // 🔥 MUST NOT BE NULL
+            ps.setInt(1, eventId);
             ps.setString(2, message);
             ps.setString(3, start);
             ps.setString(4, end);
@@ -366,7 +355,6 @@ public class EventDAO {
         return list;
     }
     
-    // 🔥 CORE: ADMIN CONTROLLED RESCHEDULE SYSTEM
     public void sendRescheduleSuggestions(int eventId, int resourceId, String date,
             String start, String end,
             String newStart, String newEnd) {
@@ -374,7 +362,6 @@ public class EventDAO {
     	try {
     		Connection conn = DBConnection.getConnection();
 
-    		// 🔥 ALWAYS CREATE NOTIFICATION FOR THIS EVENT
 	String msg = "Suggested new time: " + newStart + " - " + newEnd;
 
 	String insert = "INSERT INTO notifications (event_id, message, suggested_start, suggested_end, status) VALUES (?, ?, ?, ?, 'PENDING')";

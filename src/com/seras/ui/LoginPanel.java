@@ -3,77 +3,64 @@ package com.seras.ui;
 import javax.swing.*;
 
 public class LoginPanel extends JPanel {
-
-    MainFrame frame;
+    MainFrame mf;
 
     public LoginPanel(MainFrame frame) {
-
-        this.frame = frame;
+        this.mf = frame;
         setLayout(null);
 
-        JLabel userLabel = new JLabel("Username:");
-        userLabel.setBounds(200, 100, 100, 30);
-        add(userLabel);
+        JLabel uLbl = new JLabel("Username:");
+        uLbl.setBounds(200, 100, 100, 30);
+        add(uLbl);
 
-        JTextField userField = new JTextField();
-        userField.setBounds(300, 100, 150, 30);
-        add(userField);
+        JTextField uFld = new JTextField();
+        uFld.setBounds(300, 100, 150, 30);
+        add(uFld);
 
-        JLabel passLabel = new JLabel("Password:");
-        passLabel.setBounds(200, 150, 100, 30);
-        add(passLabel);
+        JLabel pLbl = new JLabel("Password:");
+        pLbl.setBounds(200, 150, 100, 30);
+        add(pLbl);
 
-        JPasswordField passField = new JPasswordField();
-        passField.setBounds(300, 150, 150, 30);
-        add(passField);
+        JPasswordField pFld = new JPasswordField();
+        pFld.setBounds(300, 150, 150, 30);
+        add(pFld);
 
-        JLabel roleLabel = new JLabel("Login As:");
-        roleLabel.setBounds(200, 190, 100, 30);
-        add(roleLabel);
+        JLabel rLbl = new JLabel("Login As:");
+        rLbl.setBounds(200, 190, 100, 30);
+        add(rLbl);
 
-        String[] roles = {"ADMIN", "USER"};
-        JComboBox<String> roleBox = new JComboBox<>(roles);
-        roleBox.setBounds(300, 190, 150, 30);
-        add(roleBox);
+        String[] rs = {"ADMIN", "USER"};
+        JComboBox<String> rBox = new JComboBox<>(rs);
+        rBox.setBounds(300, 190, 150, 30);
+        add(rBox);
 
-        JButton loginBtn = new JButton("Login");
-        loginBtn.setBounds(260, 240, 120, 30);
-        add(loginBtn);
+        JButton lBtn = new JButton("Login");
+        lBtn.setBounds(260, 240, 120, 30);
+        add(lBtn);
 
-        // 🔥 LOGIN ACTION
-        loginBtn.addActionListener(e -> {
+        lBtn.addActionListener(e -> {
+            String u = uFld.getText();
+            String p = new String(pFld.getPassword());
+            String sr = (String) rBox.getSelectedItem();
 
-            String username = userField.getText();
-            String password = new String(passField.getPassword());
-            String selectedRole = (String) roleBox.getSelectedItem();
+            String au = "admin";
+            String ap = "123";
+            String nu = "user";
+            String np = "123";
 
-            // 🔥 HARDCODED CREDENTIALS
-            String adminUser = "admin";
-            String adminPass = "123";
-
-            String normalUser = "user";
-            String normalPass = "123";
-
-            if (selectedRole.equalsIgnoreCase("ADMIN")) {
-
-                if (username.equals(adminUser) && password.equals(adminPass)) {
-
-                    frame.setRole("ADMIN"); // ✅ IMPORTANT
+            if (sr.equalsIgnoreCase("ADMIN")) {
+                if (u.equals(au) && p.equals(ap)) {
+                    mf.setRole("ADMIN");
                     JOptionPane.showMessageDialog(this, "Admin Login Successful");
-                    frame.showPanel("admin");
-
+                    mf.showPanel("admin");
                 } else {
                     JOptionPane.showMessageDialog(this, "Invalid Admin Credentials");
                 }
-
-            } else if (selectedRole.equalsIgnoreCase("USER")) {
-
-                if (username.equals(normalUser) && password.equals(normalPass)) {
-
-                    frame.setRole("USER"); // ✅ IMPORTANT
+            } else if (sr.equalsIgnoreCase("USER")) {
+                if (u.equals(nu) && p.equals(np)) {
+                    mf.setRole("USER");
                     JOptionPane.showMessageDialog(this, "User Login Successful");
-                    frame.showPanel("organizer");
-
+                    mf.showPanel("organizer");
                 } else {
                     JOptionPane.showMessageDialog(this, "Invalid User Credentials");
                 }

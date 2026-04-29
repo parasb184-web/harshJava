@@ -5,7 +5,7 @@ import java.sql.DriverManager;
 
 public class DBConnection {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/seras_db";
+    private static final String URL = "jdbc:mysql:
     private static final String USER = "root";
     private static final String PASSWORD = "Harsh@123";
 

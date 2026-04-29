@@ -20,7 +20,6 @@ public class EventListPanel extends JPanel {
         setLayout(null);
         setBackground(new Color(245, 247, 250));
 
-        // 🔥 TITLE
         JLabel title = new JLabel("Events Overview");
         title.setFont(new Font("Segoe UI", Font.BOLD, 20));
         title.setBounds(30, 20, 200, 30);
@@ -46,7 +45,6 @@ public class EventListPanel extends JPanel {
         backBtn.setBounds(800, 20, 100, 30);
         add(backBtn);
 
-        // 🔥 CARDS
         EventDAO dao = new EventDAO();
 
         JPanel totalCard = createCard("Total Events", String.valueOf(dao.getTotalEvents()));
@@ -61,7 +59,6 @@ public class EventListPanel extends JPanel {
         topCard.setBounds(470, 70, 200, 80);
         add(topCard);
 
-        // 🔥 TABLE
         table = new JTable();
         styleTable();
 
@@ -69,9 +66,7 @@ public class EventListPanel extends JPanel {
         scroll.setBounds(30, 170, 620, 300);
         add(scroll);
 
-        // 🔥 ACTIONS
 
-        // FILTER
         filterBtn.addActionListener(e -> {
 
             String input = JOptionPane.showInputDialog("Enter Resource ID:");
@@ -83,10 +78,8 @@ public class EventListPanel extends JPanel {
             setTableData(list);
         });
 
-        // RESET
         resetBtn.addActionListener(e -> loadTable());
 
-        // USAGE
         usageBtn.addActionListener(e -> {
 
             ArrayList<String[]> list = new EventDAO().getResourceUsage();
@@ -104,7 +97,6 @@ public class EventListPanel extends JPanel {
             });
         });
 
-        // DELETE
         deleteBtn.addActionListener(e -> {
 
             String input = JOptionPane.showInputDialog("Enter Event ID to delete:");
@@ -124,13 +116,11 @@ public class EventListPanel extends JPanel {
             }
         });
 
-        // BACK
         backBtn.addActionListener(e -> frame.showPanel("admin"));
 
         loadTable();
     }
 
-    // 🔥 SET TABLE DATA (REUSABLE)
     private void setTableData(ArrayList<String[]> list) {
 
         String[][] data = new String[list.size()][5];
@@ -146,13 +136,11 @@ public class EventListPanel extends JPanel {
         });
     }
 
-    // 🔥 LOAD APPROVED EVENTS ONLY
     private void loadTable() {
         ArrayList<String[]> list = new EventDAO().getApprovedEvents();
         setTableData(list);
     }
 
-    // 🔥 CARD UI
     private JPanel createCard(String title, String value) {
 
         JPanel panel = new JPanel();
@@ -173,7 +161,6 @@ public class EventListPanel extends JPanel {
         return panel;
     }
 
-    // 🔥 TABLE STYLE
     private void styleTable() {
 
         table.setRowHeight(28);

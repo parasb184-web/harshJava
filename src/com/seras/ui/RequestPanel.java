@@ -34,7 +34,6 @@ public class RequestPanel extends JPanel {
         title.setBounds(300, 20, 300, 30);
         add(title);
 
-        // 🔥 MODEL
         model = new DefaultTableModel() {
             public boolean isCellEditable(int r, int c) { return false; }
         };
@@ -50,7 +49,6 @@ public class RequestPanel extends JPanel {
         scroll.setBounds(50, 70, 800, 300);
         add(scroll);
 
-        // 🔥 COLOR SYSTEM (KEEPED)
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
 
             Map<String, Color> groupColors = new HashMap<>();
@@ -102,7 +100,6 @@ public class RequestPanel extends JPanel {
             }
         });
 
-        // 🔥 BOTTOM PANEL
         JPanel bottomPanel = new JPanel(null);
         bottomPanel.setBounds(50, 380, 850, 120);
         add(bottomPanel);
@@ -141,7 +138,7 @@ public class RequestPanel extends JPanel {
         bottomPanel.add(priorityBox);
 
         JButton updatePriorityBtn = new JButton("Update Priority");
-        updatePriorityBtn.setBounds(670, 60, 140, 30); // 🔥 FIXED POSITION
+        updatePriorityBtn.setBounds(670, 60, 140, 30);
         bottomPanel.add(updatePriorityBtn);
 
         JButton sendBtn = new JButton("Send Suggestion");
@@ -150,7 +147,6 @@ public class RequestPanel extends JPanel {
 
         loadRequests();
 
-        // 🔥 USER MODE
         if (role.equalsIgnoreCase("USER")) {
             approveBtn.setVisible(false);
             rejectBtn.setVisible(false);
@@ -162,7 +158,6 @@ public class RequestPanel extends JPanel {
             sendBtn.setVisible(false);
         }
 
-        // ✅ APPROVE
         approveBtn.addActionListener(e -> {
             int row = table.getSelectedRow();
             if (row == -1) return;
@@ -174,7 +169,6 @@ public class RequestPanel extends JPanel {
             loadRequests();
         });
 
-        // ❌ REJECT
         rejectBtn.addActionListener(e -> {
             int row = table.getSelectedRow();
             if (row == -1) return;
@@ -185,7 +179,6 @@ public class RequestPanel extends JPanel {
             loadRequests();
         });
 
-        // 🔥 SEND SUGGESTION
         sendBtn.addActionListener(e -> {
 
             int row = table.getSelectedRow();
@@ -220,7 +213,6 @@ public class RequestPanel extends JPanel {
             loadRequests();
         });
 
-        // 🔥 PRIORITY UPDATE
         updatePriorityBtn.addActionListener(e -> {
 
             int row = table.getSelectedRow();
@@ -266,6 +258,6 @@ public class RequestPanel extends JPanel {
     }
 
     public void refreshTable() {
-        loadRequests(); // ✅ FIXED
+        loadRequests();
     }
 }

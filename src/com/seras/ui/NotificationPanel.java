@@ -22,7 +22,6 @@ public class NotificationPanel extends JPanel {
         title.setBounds(300, 20, 200, 30);
         add(title);
 
-        // 🔥 MODEL (NON EDITABLE)
         model = new DefaultTableModel() {
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -40,7 +39,6 @@ public class NotificationPanel extends JPanel {
         scroll.setBounds(50, 70, 800, 300);
         add(scroll);
 
-        // 🔥 BUTTONS (ALIGNED)
         JButton acceptBtn = new JButton("Accept");
         acceptBtn.setBounds(250, 400, 120, 35);
         add(acceptBtn);
@@ -51,7 +49,6 @@ public class NotificationPanel extends JPanel {
 
         loadData();
 
-        // ✅ ACCEPT
         acceptBtn.addActionListener(e -> {
 
             int row = table.getSelectedRow();
@@ -75,7 +72,6 @@ public class NotificationPanel extends JPanel {
             try {
                 Connection conn = DBConnection.getConnection();
 
-                // 🔥 UPDATE EVENT (TIME + APPROVED)
                 PreparedStatement ps = conn.prepareStatement(
                         "UPDATE events SET start_time=?, end_time=?, status='APPROVED' WHERE id=?"
                 );
@@ -84,7 +80,6 @@ public class NotificationPanel extends JPanel {
                 ps.setInt(3, eventId);
                 ps.executeUpdate();
 
-                // 🔥 UPDATE NOTIFICATION
                 PreparedStatement ps2 = conn.prepareStatement(
                         "UPDATE notifications SET status='ACCEPTED' WHERE id=?"
                 );
@@ -99,7 +94,6 @@ public class NotificationPanel extends JPanel {
             }
         });
 
-        // ❌ REJECT
         rejectBtn.addActionListener(e -> {
 
             int row = table.getSelectedRow();
@@ -114,14 +108,12 @@ public class NotificationPanel extends JPanel {
             try {
                 Connection conn = DBConnection.getConnection();
 
-                // 🔥 DELETE EVENT
                 PreparedStatement ps = conn.prepareStatement(
                         "DELETE FROM events WHERE id=?"
                 );
                 ps.setInt(1, eventId);
                 ps.executeUpdate();
 
-                // 🔥 UPDATE NOTIFICATION
                 PreparedStatement ps2 = conn.prepareStatement(
                         "UPDATE notifications SET status='REJECTED' WHERE id=?"
                 );
@@ -137,7 +129,6 @@ public class NotificationPanel extends JPanel {
         });
     }
 
-    // 🔥 LOAD ONLY ACTIVE NOTIFICATIONS
     private void loadData() {
 
         model.setRowCount(0);
@@ -165,7 +156,6 @@ public class NotificationPanel extends JPanel {
         }
     }
 
-    // 🔥 OPTIONAL MANUAL REFRESH (if needed)
     public void refreshTable() {
         loadData();
     }

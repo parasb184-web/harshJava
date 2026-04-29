@@ -4,7 +4,7 @@ public class Resource {
 
     private int id;
     private String name;
-    private String type; // Hall, Lab, Equipment
+    private String type;
 
     public Resource(int id, String name, String type) {
         this.id = id;

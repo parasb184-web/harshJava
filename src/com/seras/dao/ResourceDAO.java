@@ -10,7 +10,6 @@ import com.seras.util.DBConnection;
 
 public class ResourceDAO {
 
-    // ADD RESOURCE
     public void addResource(String name, String type) {
 
         try {
@@ -67,7 +66,6 @@ public class ResourceDAO {
         return count;
     }
     
-    // GET ALL RESOURCES
     public ArrayList<Resource> getAllResources() {
 
         ArrayList<Resource> list = new ArrayList<>();
